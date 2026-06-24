@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lago Lago — Paklijst</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --sand: #E8D5B0;
+    --water: #2A6B8A;
+    --deep: #0F2233;
+    --foam: #F5EFE4;
+    --sun: #E8A020;
+    --grass: #3A7D44;
+    --night: #1A3A50;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--deep);
+    color: var(--foam);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(180deg, var(--night) 0%, var(--deep) 100%);
+    padding: 2rem 1.5rem 1.5rem;
+    text-align: center;
+    border-bottom: 1px solid rgba(232,213,176,0.15);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 60px;
+    background: linear-gradient(180deg, transparent, rgba(42,107,138,0.2));
+  }
+
+  .festival-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    color: var(--sun);
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+
+  .festival-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 10vw, 5.5rem);
+    letter-spacing: 0.04em;
+    color: var(--sand);
+    line-height: 0.9;
+    margin-bottom: 0.3rem;
+  }
+
+  .festival-sub {
+    font-size: 0.85rem;
+    color: rgba(245,239,228,0.5);
+    font-weight: 300;
+    margin-bottom: 1.5rem;
+  }
+
+    /* WEATHER WIDGET */
+  .weather-bar {
+    background: rgba(42,107,138,0.2);
+    border: 1px solid rgba(42,107,138,0.35);
+    border-radius: 14px;
+    padding: 1rem 1rem 0.75rem;
+    margin: 0 auto 0.75rem;
+    max-width: 480px;
+  }
+
+  .weather-days {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .weather-day {
+    background: rgba(255,255,255,0.04);
+    border-radius: 10px;
+    padding: 0.6rem 0.4rem;
+    text-align: center;
+  }
+
+  .wd-label {
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(245,239,228,0.45);
+    margin-bottom: 0.3rem;
+  }
+
+  .wd-emoji { font-size: 1.6rem; line-height: 1; margin-bottom: 0.25rem; }
+
+  .wd-temp {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    color: var(--sand);
+    line-height: 1;
+  }
+
+  .wd-night {
+    font-size: 0.65rem;
+    color: rgba(245,239,228,0.35);
+    margin-top: 1px;
+  }
+
+  .wd-rain {
+    font-size: 0.7rem;
+    color: rgba(120,190,220,0.7);
+    margin-top: 0.25rem;
+  }
+
+  .weather-source {
+    font-size: 0.6rem;
+    color: rgba(245,239,228,0.2);
+    text-align: center;
+  }
+
+  /* TIPS BLOCK */
+  .tips-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    margin: 0 auto 0;
+    max-width: 480px;
+    padding: 0 0 1.25rem;
+  }
+
+  .tip-card {
+    background: rgba(232,160,32,0.1);
+    border: 1px solid rgba(232,160,32,0.2);
+    border-radius: 10px;
+    padding: 0.65rem 0.4rem;
+    text-align: center;
+  }
+
+  .tip-icon { font-size: 1.3rem; margin-bottom: 0.25rem; }
+
+  .tip-text {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--sun);
+    line-height: 1.25;
+  }
+
+  .weather-stat span {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--foam);
+  }
+
+  .weather-loading {
+    font-size: 0.8rem;
+    color: rgba(245,239,228,0.4);
+    font-style: italic;
+    text-align: center;
+    width: 100%;
+  }
+
+  /* SETUP PANEL */
+  .setup-panel {
+    padding: 1.25rem 1.5rem;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .setup-title {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--sun);
+    margin-bottom: 1rem;
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+
+  .option-btn {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 8px;
+    padding: 0.6rem 0.8rem;
+    color: rgba(245,239,228,0.65);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .option-btn.active {
+    background: rgba(42,107,138,0.35);
+    border-color: var(--water);
+    color: var(--foam);
+  }
+
+  .option-btn:hover {
+    border-color: rgba(42,107,138,0.6);
+    color: var(--foam);
+  }
+
+  .option-icon { font-size: 1.1rem; }
+
+  .generate-btn {
+    width: 100%;
+    background: var(--sun);
+    color: var(--deep);
+    border: none;
+    border-radius: 10px;
+    padding: 0.9rem;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.3rem;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 0.5rem;
+  }
+
+  .generate-btn:hover:not(:disabled) {
+    background: #f0a820;
+    transform: translateY(-1px);
+  }
+
+  .generate-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* LOADING */
+  .loading-wrap {
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    display: none;
+  }
+
+  .wave-loader {
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+    margin-bottom: 1rem;
+  }
+
+  .wave-loader span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--water);
+    animation: wave 1.2s ease-in-out infinite;
+  }
+
+  .wave-loader span:nth-child(2) { animation-delay: 0.15s; }
+  .wave-loader span:nth-child(3) { animation-delay: 0.3s; }
+  .wave-loader span:nth-child(4) { animation-delay: 0.45s; }
+
+  @keyframes wave {
+    0%, 100% { transform: translateY(0); background: var(--water); }
+    50% { transform: translateY(-10px); background: var(--sun); }
+  }
+
+  .loading-text {
+    font-size: 0.85rem;
+    color: rgba(245,239,228,0.4);
+    font-style: italic;
+  }
+
+  /* PAKLIJST */
+  .packlist-wrap {
+    padding: 0 1.25rem 3rem;
+    max-width: 600px;
+    margin: 0 auto;
+    display: none;
+  }
+
+  .list-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+    padding-top: 0.5rem;
+  }
+
+  .list-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    color: var(--sand);
+    letter-spacing: 0.05em;
+  }
+
+  .reset-btn {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.15);
+    color: rgba(245,239,228,0.4);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.75rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .reset-btn:hover {
+    border-color: rgba(255,255,255,0.3);
+    color: var(--foam);
+  }
+
+  .category-block {
+    margin-bottom: 1.25rem;
+  }
+
+  .category-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    margin-bottom: 0.6rem;
+  }
+
+  .cat-icon { font-size: 1rem; }
+
+  .cat-name {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(232,213,176,0.6);
+  }
+
+  .cat-count {
+    margin-left: auto;
+    font-size: 0.65rem;
+    color: rgba(245,239,228,0.3);
+  }
+
+  .item-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.5rem 0.25rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .item-row:hover {
+    background: rgba(255,255,255,0.04);
+  }
+
+  .item-check {
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    border-radius: 4px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+    transition: all 0.15s;
+  }
+
+  .item-row.checked .item-check {
+    background: var(--grass);
+    border-color: var(--grass);
+  }
+
+  .item-row.checked .item-check::after {
+    content: '✓';
+    font-size: 0.7rem;
+    color: white;
+    font-weight: 700;
+  }
+
+  .item-text {
+    flex: 1;
+    font-size: 0.88rem;
+    line-height: 1.35;
+    color: rgba(245,239,228,0.85);
+    transition: color 0.15s;
+  }
+
+  .item-row.checked .item-text {
+    color: rgba(245,239,228,0.3);
+    text-decoration: line-through;
+  }
+
+  .item-tag {
+    font-size: 0.65rem;
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    background: rgba(232,160,32,0.15);
+    color: var(--sun);
+    white-space: nowrap;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+
+  .item-tag.rain { background: rgba(42,107,138,0.25); color: #7fc8e8; }
+  .item-tag.heat { background: rgba(220,80,20,0.2); color: #f09060; }
+
+  /* PROGRESS */
+  .progress-bar-wrap {
+    position: sticky;
+    bottom: 0;
+    background: var(--deep);
+    border-top: 1px solid rgba(255,255,255,0.08);
+    padding: 0.75rem 1.5rem;
+  }
+
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: rgba(245,239,228,0.4);
+    margin-bottom: 0.4rem;
+  }
+
+  .progress-track {
+    height: 3px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--water), var(--sun));
+    border-radius: 2px;
+    transition: width 0.3s ease;
+    width: 0%;
+  }
+
+  /* SHARE */
+  .share-btn {
+    background: transparent;
+    border: 1px solid rgba(232,213,176,0.3);
+    color: rgba(232,213,176,0.7);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.75rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .share-btn:hover {
+    border-color: var(--sand);
+    color: var(--sand);
+  }
+
+  .share-toast {
+    position: fixed;
+    bottom: 5rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    background: var(--grass);
+    color: white;
+    font-size: 0.8rem;
+    padding: 0.5rem 1.1rem;
+    border-radius: 20px;
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 100;
+  }
+
+  .share-toast.visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ERROR */
+  .error-note {
+    font-size: 0.75rem;
+    color: rgba(245,239,228,0.3);
+    font-style: italic;
+    text-align: center;
+    padding: 0.5rem;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="festival-label">Edizione 05 · 26–28 juni 2026 · Stroombroek, Braamt</div>
+  <div class="festival-title">LAGO LAGO</div>
+  <div class="festival-sub">Paklijst generator — op basis van weer & jouw situatie</div>
+
+  <div class="weather-bar" id="weatherBar">
+    <div class="weather-loading" id="weatherLoading">🌡️ Weerprofiel laden...</div>
+  </div>
+  <div class="tips-bar">
+    <div class="tip-card"><div class="tip-icon">🧴</div><div class="tip-text">Goed smeren!</div></div>
+    <div class="tip-card"><div class="tip-icon">💧</div><div class="tip-text">Goed drinken!</div></div>
+    <div class="tip-card"><div class="tip-icon">🕺</div><div class="tip-text">Lekker dansen!</div></div>
+  </div>
+</div>
+
+<div class="setup-panel">
+  <div class="setup-title">Jouw situatie</div>
+  <div class="options-grid">
+    <button class="option-btn active" data-group="verblijf" data-val="camping" onclick="toggleOption(this)">
+      <span class="option-icon">⛺</span> Camping
+    </button>
+    <button class="option-btn" data-group="verblijf" data-val="bungalow" onclick="toggleOption(this)">
+      <span class="option-icon">🏠</span> Bungalow
+    </button>
+    <button class="option-btn active" data-group="vervoer" data-val="auto" onclick="toggleOption(this)">
+      <span class="option-icon">🚗</span> Met de auto
+    </button>
+    <button class="option-btn" data-group="vervoer" data-val="ov" onclick="toggleOption(this)">
+      <span class="option-icon">🚌</span> OV / tourbus
+    </button>
+    <button class="option-btn" data-group="extra" data-val="zwemmen" onclick="toggleOption(this)">
+      <span class="option-icon">🏊</span> Zwemmen in meer
+    </button>
+    <button class="option-btn" data-group="extra" data-val="wellness" onclick="toggleOption(this)">
+      <span class="option-icon">🧘</span> Wellness / spa
+    </button>
+    <button class="option-btn" data-group="extra" data-val="dansen" onclick="toggleOption(this)">
+      <span class="option-icon">🕺</span> Nachtleven / dansen
+    </button>
+    <button class="option-btn" data-group="extra" data-val="natuur" onclick="toggleOption(this)">
+      <span class="option-icon">🌿</span> Wandelen / natuur
+    </button>
+  </div>
+  <button class="generate-btn" id="generateBtn" onclick="generateList()">✦ Maak mijn paklijst</button>
+</div>
+
+<div class="loading-wrap" id="loadingWrap">
+  <div class="wave-loader">
+    <span></span><span></span><span></span><span></span>
+  </div>
+  <div class="loading-text">Paklijst samenstellen op basis van jouw keuzes en het weer...</div>
+</div>
+
+<div class="packlist-wrap" id="packlistWrap">
+  <div class="list-header">
+    <div class="list-title">PAKLIJST</div>
+    <div style="display:flex;gap:0.5rem;align-items:center">
+      <button class="share-btn" onclick="shareList()">🔗 Delen</button>
+      <button class="reset-btn" onclick="resetList()">↩ Opnieuw</button>
+    </div>
+  </div>
+  <div id="listContent"></div>
+</div>
+
+<div class="share-toast" id="shareToast">✓ Link gekopieerd!</div>
+
+<div class="progress-bar-wrap" id="progressBar" style="display:none">
+  <div class="progress-info">
+    <span id="progressText">0 van 0 ingepakt</span>
+    <span id="progressPct">0%</span>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+</div>
+
+<script>
+let weatherData = null;
+let userOptions = {
+  verblijf: 'camping',
+  vervoer: 'auto',
+  extra: []
+};
+let allItems = [];
+
+// ---- OPTIONS ----
+function toggleOption(btn) {
+  const group = btn.dataset.group;
+  const val = btn.dataset.val;
+
+  if (group === 'extra') {
+    btn.classList.toggle('active');
+    const idx = userOptions.extra.indexOf(val);
+    if (idx === -1) userOptions.extra.push(val);
+    else userOptions.extra.splice(idx, 1);
+  } else {
+    document.querySelectorAll(`[data-group="${group}"]`).forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    userOptions[group] = val;
+  }
+}
+
+// ---- WEATHER (bron: Weeronline.nl, Braamt, 24 jun 2026) ----
+const MANUAL_WEATHER = {
+  days: [
+    { label: 'Vrijdag', emoji: '☀️', temp: 36, night: 22, rain: '0%', desc: 'Zonnig' },
+    { label: 'Zaterdag', emoji: '⛈️', temp: 35, night: 22, rain: '40%', desc: 'Kans op onweer' },
+    { label: 'Zondag', emoji: '⛅', temp: 33, night: 20, rain: '20%', desc: 'Wisselend' }
+  ]
+};
+
+function fetchWeather() {
+  const bar = document.getElementById('weatherBar');
+
+  const dayCards = MANUAL_WEATHER.days.map(d => `
+    <div class="weather-day">
+      <div class="wd-label">${d.label}</div>
+      <div class="wd-emoji">${d.emoji}</div>
+      <div class="wd-temp">${d.temp}°</div>
+      <div class="wd-night">${d.night}° nacht</div>
+      <div class="wd-rain">🌧 ${d.rain}</div>
+    </div>
+  `).join('');
+
+  bar.innerHTML = `
+    <div class="weather-days">${dayCards}</div>
+    <div class="weather-source">📍 Weeronline.nl — Braamt · UV extreem · Wind kracht 2</div>
+  `;
+}
+
+// ---- GENERATE LIST ----
+async function generateList() {
+  document.getElementById('generateBtn').disabled = true;
+  document.querySelector('.setup-panel').style.display = 'none';
+  document.getElementById('loadingWrap').style.display = 'block';
+
+  // Gather context
+  const weatherContext = buildWeatherContext();
+  const situationContext = buildSituationContext();
+
+  try {
+    const prompt = buildPrompt(weatherContext, situationContext);
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1500,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await response.json();
+    const text = data.content[0].text;
+    const parsed = JSON.parse(text);
+    renderList(parsed);
+  } catch (e) {
+    // Fallback to static list
+    renderList(getStaticList());
+  }
+
+  document.getElementById('loadingWrap').style.display = 'none';
+  document.getElementById('packlistWrap').style.display = 'block';
+  document.getElementById('progressBar').style.display = 'block';
+  updateProgress();
+}
+
+function buildWeatherContext() {
+  return `Tropisch warm weekend: 30-32°C overdag. Vrijdag en zondag zonnig. Zaterdag 40% kans op buien/regen. Hoge UV-index alle drie de dagen. Warme nachten (~20°C). Focus op hittebescherming (SPF50, koeling, hydratatie) én een lichte regenlaag specifiek voor zaterdag.`;
+}
+
+function buildSituationContext() {
+  const extra = userOptions.extra.length ? userOptions.extra.join(', ') : 'geen specifieke extra activiteiten';
+  return `Bezoeker: man, 41 jaar. Verblijf: ${userOptions.verblijf}. Vervoer: ${userOptions.vervoer}. Extra activiteiten: ${extra}.`;
+}
+
+function buildPrompt(weather, situation) {
+  return `Je maakt een paklijst voor het Lago Lago festival in Braamt, 26-28 juni 2026. 
+Het is een elektronisch muziekfestival (21+) aan een meer met strand, camping en bungalows.
+Sfeer: ontspannen vakantiegevoel, zand onder de voeten, dansen, arts & nature.
+
+Weersomstandigheden: ${weather}
+Situatie bezoeker: ${situation}
+
+Maak een gedetailleerde paklijst in JSON-formaat. Groepeer items per categorie.
+Voeg voor elk item een optionele "tag" toe: "regen" (alleen bij regenkans), "warmte" (bij hoge temp), of geen tag.
+
+Antwoord ALLEEN met dit JSON-formaat, geen uitleg, geen markdown:
+{
+  "categories": [
+    {
+      "name": "Kleding & schoenen",
+      "icon": "👕",
+      "items": [
+        {"text": "Zwembroek / bikini", "tag": ""},
+        {"text": "Lichte zomerbroek (2x)", "tag": "warmte"},
+        {"text": "Regenjas of poncho", "tag": "regen"}
+      ]
+    }
+  ]
+}
+
+Verplichte categorieën: Kleding & schoenen, Slaap & comfort (afhankelijk van camping/bungalow), Hygiëne & gezondheid, Festival essentials, Eten & drinken, Elektronica & opladers${userOptions.extra.includes('zwemmen') ? ', Zwemmen & water' : ''}${userOptions.extra.includes('dansen') ? ', Nachtleven & dansvloer' : ''}.
+Wees specifiek en praktisch. BELANGRIJK VOOR DIT WEER: temperaturen boven 30°C vragen om extra zonnebrand SPF50+, koelspray, waaier/ventilator, elektrolyten, koelende kleding. Voor zaterdag (40% regen) specifiek een poncho/regenjas en waterdichte schoenen aanbevelen. Herbruikbare waterfles (geen wegwerpflesjes!). BELANGRIJK VOOR DEZE PERSOON: man van 41 jaar. Denk aan mannelijke hygiëne items (scheerspullen of trimmer), geen vrouwenkleding. Denk aan dingen die relevant zijn voor een man van begin 40 op een festival: eventueel ibuprofen voor spierpijn na lang staan/dansen, steunzolen of goede schoenen voor de knieën, eventueel zonnebrand voor hoofd/schedel als hij weinig haar heeft. Geen items gericht op vrouwen. Totaal 50-65 items verspreid over categorieën. Voeg ook toe: afzonderlijke "Hitte & zon" categorie met specifieke items voor extreme hitte bescherming.`;
+}
+
+function getStaticList() {
+  return {
+    categories: [
+      {
+        name: "Kleding & schoenen",
+        icon: "👕",
+        items: [
+          {text: "Zwembroek (2x)", tag: ""},
+          {text: "Lichte zomerbroek (2x)", tag: "warmte"},
+          {text: "T-shirts (3x)", tag: ""},
+          {text: "Trui / vest voor de avond", tag: ""},
+          {text: "Regenjas of poncho", tag: "regen"},
+          {text: "Festivalschoenen (kunnen vies worden)", tag: ""},
+          {text: "Comfortabele slippers / sandalen", tag: ""},
+          {text: "Sokken & ondergoed (3-4 sets)", tag: ""},
+          {text: "Zonnebril", tag: "warmte"},
+          {text: "Pet / hoed", tag: "warmte"}
+        ]
+      },
+      {
+        name: "Slaap & comfort",
+        icon: "⛺",
+        items: userOptions.verblijf === 'camping' ? [
+          {text: "Tent (getest op lekkage!)", tag: "regen"},
+          {text: "Slaapzak (lichte zomerversie)", tag: ""},
+          {text: "Slaapmat of luchtmatras", tag: ""},
+          {text: "Kussen of opblaaskussen", tag: ""},
+          {text: "Grondzeil voor tent", tag: "regen"},
+          {text: "Tentharingen & hamer", tag: ""}
+        ] : [
+          {text: "Eigen kussen (optioneel)", tag: ""},
+          {text: "Extra deken voor koude nachten", tag: ""},
+          {text: "Eigen handdoeken", tag: ""}
+        ]
+      },
+      {
+        name: "Hygiëne & gezondheid",
+        icon: "🧴",
+        items: [
+          {text: "Zonnebrand SPF 50+ — bij 30°C+ essentieel, neem genoeg mee!", tag: "warmte"},
+          {text: "Insectenspray", tag: ""},
+          {text: "Tandenborstel & pasta", tag: ""},
+          {text: "Shampoo & douchegel", tag: ""},
+          {text: "Deodorant", tag: ""},
+          {text: "Paracetamol & ibuprofen", tag: ""},
+          {text: "Pleisters & EHBO mini-setje", tag: ""},
+          {text: "Wc-papier & vochtige doekjes", tag: ""},
+          {text: "Handgel / handzeep", tag: ""}
+        ]
+      },
+      {
+        name: "Festival essentials",
+        icon: "🎪",
+        items: [
+          {text: "Tickets (digitaal + screenshot offline)", tag: ""},
+          {text: "ID-bewijs (21+ festival)", tag: ""},
+          {text: "Herbruikbare waterfles (verplicht!)", tag: ""},
+          {text: "Rugzak of heuptas", tag: ""},
+          {text: "Contant geld", tag: ""},
+          {text: "Oordoppen (gehoorbescherming)", tag: ""},
+          {text: "Festivalarmband goed vastzetten", tag: ""},
+          {text: "Kleine zaklamp of hoofdlamp", tag: ""}
+          ,{text: "Kleine handventilator of waaier", tag: "warmte"}
+          ,{text: "Koelspray of nevelspray", tag: "warmte"}
+        ]
+      },
+      {
+        name: "Eten & drinken",
+        icon: "🍉",
+        items: [
+          {text: "Ontbijt voor campingochtenden", tag: ""},
+          {text: "Snacks voor onderweg", tag: ""},
+          {text: "Electrolytentabletten / sportdrank — bij warmte snel uitgedroogd", tag: "warmte"},
+          {text: "Koffie / thee set (camping)", tag: ""}
+        ]
+      },
+      {
+        name: "Elektronica",
+        icon: "🔋",
+        items: [
+          {text: "Powerbank (grote capaciteit)", tag: ""},
+          {text: "Telefoonlader + kabel", tag: ""},
+          {text: "Waterdichte telefoonhoes", tag: "regen"},
+          {text: "Koptelefoon / oordopjes", tag: ""}
+        ]
+      }
+    ]
+  };
+}
+
+// ---- RENDER LIST ----
+function renderList(data) {
+  allItems = [];
+  const container = document.getElementById('listContent');
+  container.innerHTML = '';
+
+  data.categories.forEach((cat, catIdx) => {
+    const block = document.createElement('div');
+    block.className = 'category-block';
+
+    const header = document.createElement('div');
+    header.className = 'category-header';
+    header.innerHTML = `
+      <span class="cat-icon">${cat.icon}</span>
+      <span class="cat-name">${cat.name}</span>
+      <span class="cat-count">${cat.items.length} items</span>
+    `;
+    block.appendChild(header);
+
+    cat.items.forEach((item, itemIdx) => {
+      const id = `item-${catIdx}-${itemIdx}`;
+      allItems.push(id);
+
+      const row = document.createElement('div');
+      row.className = 'item-row';
+      row.id = id;
+      row.onclick = () => toggleCheck(id);
+
+      const tagHtml = item.tag
+        ? `<span class="item-tag ${item.tag}">${item.tag === 'regen' ? '🌧 regen' : '☀️ warmte'}</span>`
+        : '';
+
+      row.innerHTML = `
+        <div class="item-check"></div>
+        <div class="item-text">${item.text}</div>
+        ${tagHtml}
+      `;
+      block.appendChild(row);
+    });
+
+    container.appendChild(block);
+  });
+}
+
+function toggleCheck(id) {
+  const row = document.getElementById(id);
+  row.classList.toggle('checked');
+  updateProgress();
+}
+
+function updateProgress() {
+  const total = allItems.length;
+  const checked = allItems.filter(id => document.getElementById(id)?.classList.contains('checked')).length;
+  const pct = total ? Math.round((checked / total) * 100) : 0;
+
+  document.getElementById('progressText').textContent = `${checked} van ${total} ingepakt`;
+  document.getElementById('progressPct').textContent = `${pct}%`;
+  document.getElementById('progressFill').style.width = `${pct}%`;
+}
+
+function resetList() {
+  document.getElementById('packlistWrap').style.display = 'none';
+  document.getElementById('progressBar').style.display = 'none';
+  document.querySelector('.setup-panel').style.display = 'block';
+  document.getElementById('generateBtn').disabled = false;
+  allItems = [];
+}
+
+// ---- SHARE ----
+function shareList() {
+  const params = new URLSearchParams();
+  params.set('verblijf', userOptions.verblijf);
+  params.set('vervoer', userOptions.vervoer);
+  if (userOptions.extra.length) params.set('extra', userOptions.extra.join(','));
+  params.set('autostart', '1');
+
+  const url = window.location.href.split('?')[0] + '?' + params.toString();
+
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(url).then(showToast);
+  } else {
+    // Fallback for older browsers
+    const el = document.createElement('textarea');
+    el.value = url;
+    document.body.appendChild(el);
+    el.select();
+    document.execCommand('copy');
+    document.body.removeChild(el);
+    showToast();
+  }
+}
+
+function showToast() {
+  const toast = document.getElementById('shareToast');
+  toast.classList.add('visible');
+  setTimeout(() => toast.classList.remove('visible'), 2500);
+}
+
+// ---- READ URL PARAMS ON LOAD ----
+function readUrlParams() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.has('verblijf')) {
+    userOptions.verblijf = params.get('verblijf');
+    document.querySelectorAll('[data-group="verblijf"]').forEach(b => {
+      b.classList.toggle('active', b.dataset.val === userOptions.verblijf);
+    });
+  }
+  if (params.has('vervoer')) {
+    userOptions.vervoer = params.get('vervoer');
+    document.querySelectorAll('[data-group="vervoer"]').forEach(b => {
+      b.classList.toggle('active', b.dataset.val === userOptions.vervoer);
+    });
+  }
+  if (params.has('extra')) {
+    userOptions.extra = params.get('extra').split(',').filter(Boolean);
+    document.querySelectorAll('[data-group="extra"]').forEach(b => {
+      b.classList.toggle('active', userOptions.extra.includes(b.dataset.val));
+    });
+  }
+  if (params.get('autostart') === '1') {
+    // Small delay so weather bar renders first
+    setTimeout(generateList, 600);
+  }
+}
+
+// Init
+fetchWeather();
+readUrlParams();
+</script>
+</body>
+</html>
